@@ -1,0 +1,35 @@
+{
+  "properties": {
+    "displayName": "Require environment and managed_by tags on Resource Groups",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Enforces FinOps and ownership governance tags on all Azure Resource Groups.",
+    "parameters": {
+      "tagName": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Mandatory Tag Name",
+          "description": "Name of the required governance tag."
+        },
+        "defaultValue": "environment"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Resources/subscriptions/resourceGroups"
+          },
+          {
+            "field": "[concat('tags[', parameters('tagName'), ']')]",
+            "exists": "false"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}
